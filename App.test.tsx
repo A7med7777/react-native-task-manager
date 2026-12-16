@@ -39,3 +39,17 @@ describe('App persistence', () => {
     expect(saved.map((task) => task.title)).toEqual(['Persist me']);
   });
 });
+
+describe('App load failure', () => {
+  it('shows an error and leaves stored data untouched', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.mocked(AsyncStorage.getItem).mockRejectedValue(new Error('disk unavailable'));
+
+    await render(<App />);
+
+    expect(await screen.findByText("Couldn't load your tasks. Your saved data was not changed.")).toBeOnTheScreen();
+    expect(screen.queryByLabelText('New task title')).not.toBeOnTheScreen();
+    expect(AsyncStorage.setItem).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+});
