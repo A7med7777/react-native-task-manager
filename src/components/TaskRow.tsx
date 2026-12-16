@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MIN_TAP_TARGET, PRESSED_OPACITY } from '../constants';
 import { isOverdue, Task } from '../domain/task';
 import { Palette } from '../theme/palettes';
 import { DueDateField } from './DueDateField';
+import { EditableTitle } from './EditableTitle';
 
 export interface TaskRowProps {
   task: Task;
@@ -26,16 +26,6 @@ export function TaskRow({
   onDueDateChange,
   onDelete,
 }: TaskRowProps) {
-  const [draftTitle, setDraftTitle] = useState<string>();
-  const isEditing = draftTitle !== undefined;
-
-  const saveTitle = () => {
-    if (draftTitle !== undefined) {
-      onRename(task.id, draftTitle);
-    }
-    setDraftTitle(undefined);
-  };
-
   return (
     <View style={[styles.row, { backgroundColor: palette.surface, borderColor: palette.border }]}>
       <Pressable
@@ -56,40 +46,18 @@ export function TaskRow({
         </View>
       </Pressable>
       <View style={styles.body}>
-      {isEditing ? (
-        <TextInput
-          accessibilityLabel="Task title"
-          autoFocus
-          value={draftTitle}
-          onChangeText={setDraftTitle}
-          onSubmitEditing={saveTitle}
-          onBlur={saveTitle}
-          style={[styles.title, styles.titleInput, { color: palette.text, borderColor: palette.primary }]}
+        <EditableTitle
+          title={task.title}
+          completed={task.completed}
+          palette={palette}
+          onSave={(title) => onRename(task.id, title)}
         />
-      ) : (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Edit "${task.title}"`}
-          onPress={() => setDraftTitle(task.title)}
-          style={({ pressed }) => [styles.titleButton, pressed && { backgroundColor: palette.pressed }]}
-        >
-          <Text
-            style={[
-              styles.title,
-              { color: palette.text },
-              task.completed && [styles.completedTitle, { color: palette.mutedText }],
-            ]}
-          >
-            {task.title}
-          </Text>
-        </Pressable>
-      )}
-      <DueDateField
-        palette={palette}
-        dueDate={task.dueDate}
-        isOverdue={isOverdue(task, today)}
-        onChange={(dueDate) => onDueDateChange(task.id, dueDate)}
-      />
+        <DueDateField
+          palette={palette}
+          dueDate={task.dueDate}
+          isOverdue={isOverdue(task, today)}
+          onChange={(dueDate) => onDueDateChange(task.id, dueDate)}
+        />
       </View>
       <Pressable
         accessibilityRole="button"
@@ -127,9 +95,5 @@ const styles = StyleSheet.create({
   },
   checkmark: { fontSize: 15, fontWeight: '800' },
   body: { flex: 1, paddingVertical: 4 },
-  titleButton: { minHeight: MIN_TAP_TARGET, justifyContent: 'center', borderRadius: 6 },
-  title: { fontSize: 16 },
-  titleInput: { minHeight: MIN_TAP_TARGET, borderBottomWidth: 2, paddingVertical: 0 },
-  completedTitle: { textDecorationLine: 'line-through' },
   deleteIcon: { fontSize: 18, fontWeight: '600' },
 });
