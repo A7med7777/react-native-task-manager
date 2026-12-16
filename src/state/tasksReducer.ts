@@ -15,7 +15,8 @@ export interface TasksState {
 export type TaskAction =
   | { type: 'added'; task: Task }
   | { type: 'toggled'; id: string }
-  | { type: 'renamed'; id: string; title: string };
+  | { type: 'renamed'; id: string; title: string }
+  | { type: 'dueDateChanged'; id: string; dueDate: string | undefined };
 
 type ActionHandlers = {
   [Type in TaskAction['type']]: (
@@ -40,6 +41,7 @@ const handlers: ActionHandlers = {
     const trimmedTitle = title.trim();
     return trimmedTitle === '' ? state : updateTask(state, id, () => ({ title: trimmedTitle }));
   },
+  dueDateChanged: (state, { id, dueDate }) => updateTask(state, id, () => ({ dueDate })),
 };
 
 export function initTasksState(tasks: Task[]): TasksState {

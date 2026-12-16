@@ -60,3 +60,20 @@ describe('renamed', () => {
     expect(next).toBe(state);
   });
 });
+
+describe('dueDateChanged', () => {
+  it('sets a due date', () => {
+    const next = tasksReducer(stateWith(makeTask('a')), {
+      type: 'dueDateChanged',
+      id: 'a',
+      dueDate: '2026-12-20',
+    });
+    expect(next.tasks[0].dueDate).toBe('2026-12-20');
+  });
+
+  it('clears the due date', () => {
+    const state = stateWith(makeTask('a', { dueDate: '2026-12-20' }));
+    const next = tasksReducer(state, { type: 'dueDateChanged', id: 'a', dueDate: undefined });
+    expect(next.tasks[0].dueDate).toBeUndefined();
+  });
+});
