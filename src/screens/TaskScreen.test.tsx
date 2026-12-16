@@ -89,3 +89,45 @@ describe('TaskScreen editing', () => {
     expect(visibleTitles()).toEqual(['Beta', 'Alpha']);
   });
 });
+
+describe('TaskScreen delete and undo', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const deleteTask = (title: string) => fireEvent.press(screen.getByRole('button', { name: `Delete "${title}"` }));
+  const undo = () => fireEvent.press(screen.getByRole('button', { name: 'Undo delete' }));
+
+  it('removes the task at once and offers undo, which restores it', async () => {
+    await renderScreen([task('a', { title: 'Alpha', createdAt: 2 }), task('b', { title: 'Beta', createdAt: 1 })]);
+
+    await deleteTask('Alpha');
+    expect(visibleTitles()).toEqual(['Beta']);
+    expect(screen.getByText('Deleted "Alpha"')).toBeOnTheScreen();
+
+    await undo();
+    expect(visibleTitles()).toEqual(['Alpha', 'Beta']);
+    expect(screen.queryByRole('button', { name: 'Undo delete' })).not.toBeOnTheScreen();
+  });
+
+  it('after a second delete, the snackbar and undo cover only the latest task', async () => {
+    await renderScreen([task('a', { title: 'Alpha' }), task('b', { title: 'Beta' })]);
+
+    await deleteTask('Alpha');
+    await deleteTask('Beta');
+    expect(screen.queryByText('Deleted "Alpha"')).not.toBeOnTheScreen();
+    expect(screen.getByText('Deleted "Beta"')).toBeOnTheScreen();
+
+    await undo();
+    expect(visibleTitles()).toEqual(['Beta']);
+  });
+
+  it('hides the snackbar once the undo window has passed', async () => {
+    await renderScreen([task('a', { title: 'Alpha' })]);
+
+    await deleteTask('Alpha');
+    await act(async () => jest.advanceTimersByTime(UNDO_TIMEOUT_MS));
+
+    expect(screen.queryByRole('button', { name: 'Undo delete' })).not.toBeOnTheScreen();
+    expect(screen.getByText('No tasks yet. Add one above.')).toBeOnTheScreen();
+  });
+});

@@ -1,8 +1,9 @@
-import { useEffect, useReducer } from 'react';
+import { useCallback, useEffect, useReducer } from 'react';
 import { LayoutAnimation, StyleSheet, View } from 'react-native';
 import { AddTaskForm } from '../components/AddTaskForm';
 import { Header } from '../components/Header';
 import { TaskList } from '../components/TaskList';
+import { UndoSnackbar } from '../components/UndoSnackbar';
 import { toLocalDateString } from '../domain/dates';
 import { createTask, Task } from '../domain/task';
 import { countCompleted, filterTasks, sortTasks } from '../state/selectors';
@@ -33,6 +34,8 @@ export function TaskScreen({ initialTasks, onTasksChange, palette, colorScheme, 
   const addTask = (title: string, dueDate: string | undefined) =>
     dispatchAnimated({ type: 'added', task: createTask({ title, dueDate, id: newTaskId(), now: Date.now() }) });
 
+  const expireUndo = useCallback(() => dispatch({ type: 'undoExpired' }), []);
+
   const visibleTasks = sortTasks(filterTasks(state.tasks, state.filter));
 
   return (
@@ -53,8 +56,17 @@ export function TaskScreen({ initialTasks, onTasksChange, palette, colorScheme, 
         onToggle={(id) => dispatchAnimated({ type: 'toggled', id })}
         onRename={(id, title) => dispatch({ type: 'renamed', id, title })}
         onDueDateChange={(id, dueDate) => dispatchAnimated({ type: 'dueDateChanged', id, dueDate })}
-        onDelete={() => {}}
+        onDelete={(id) => dispatchAnimated({ type: 'deleted', id })}
       />
+      {state.lastDeleted && (
+        <UndoSnackbar
+          key={state.lastDeleted.task.id}
+          palette={palette}
+          taskTitle={state.lastDeleted.task.title}
+          onUndo={() => dispatchAnimated({ type: 'undoDeleted' })}
+          onExpire={expireUndo}
+        />
+      )}
     </View>
   );
 }
