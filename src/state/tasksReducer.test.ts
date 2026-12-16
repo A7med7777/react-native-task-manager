@@ -43,3 +43,20 @@ describe('toggled', () => {
     expect(next.tasks[1]).toBe(other);
   });
 });
+
+describe('renamed', () => {
+  it('replaces the title with the trimmed new one', () => {
+    const next = tasksReducer(stateWith(makeTask('a')), {
+      type: 'renamed',
+      id: 'a',
+      title: '  Call the bank ',
+    });
+    expect(next.tasks[0].title).toBe('Call the bank');
+  });
+
+  it.each(['', '   '])('keeps the previous title when the new one is blank (%j)', (blank) => {
+    const state = stateWith(makeTask('a', { title: 'Original' }));
+    const next = tasksReducer(state, { type: 'renamed', id: 'a', title: blank });
+    expect(next).toBe(state);
+  });
+});
