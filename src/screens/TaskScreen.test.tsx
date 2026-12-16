@@ -46,3 +46,46 @@ describe('TaskScreen adding', () => {
     expect(savedTasks.map((saved) => saved.title)).toEqual(['Dated', 'Fresh']);
   });
 });
+
+describe('TaskScreen completing', () => {
+  it('moves a completed task to the bottom and counts it, and can reopen it', async () => {
+    await renderScreen([task('a', { title: 'Alpha', createdAt: 2 }), task('b', { title: 'Beta', createdAt: 1 })]);
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Complete "Alpha"' }));
+    expect(visibleTitles()).toEqual(['Beta', 'Alpha']);
+    expect(screen.getByText('1 of 2 done')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Complete "Alpha"' }));
+    expect(screen.getByRole('checkbox', { name: 'Complete "Alpha"' })).not.toBeChecked();
+    expect(screen.getByText('0 of 2 done')).toBeOnTheScreen();
+  });
+});
+
+describe('TaskScreen editing', () => {
+  it('renames a task inline and keeps the old title when the edit is blank', async () => {
+    const { onTasksChange } = await renderScreen([task('a', { title: 'Alpha' })]);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit "Alpha"' }));
+    await fireEvent.changeText(screen.getByLabelText('Task title'), 'Alpha prime');
+    await fireEvent(screen.getByLabelText('Task title'), 'submitEditing');
+    expect(visibleTitles()).toEqual(['Alpha prime']);
+    expect(onTasksChange.mock.lastCall[0][0].title).toBe('Alpha prime');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit "Alpha prime"' }));
+    await fireEvent.changeText(screen.getByLabelText('Task title'), '  ');
+    await fireEvent(screen.getByLabelText('Task title'), 'submitEditing');
+    expect(visibleTitles()).toEqual(['Alpha prime']);
+  });
+
+  it('reschedules a task, re-sorting it by its new due date', async () => {
+    await renderScreen([
+      task('a', { title: 'Alpha', dueDate: '2026-12-20' }),
+      task('b', { title: 'Beta', dueDate: '2026-12-25' }),
+    ]);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Due 2026-12-25, change due date' }));
+    await fireEvent(screen.getByTestId('native-date-picker'), 'valueChange', {}, new Date(2026, 11, 18));
+
+    expect(visibleTitles()).toEqual(['Beta', 'Alpha']);
+  });
+});

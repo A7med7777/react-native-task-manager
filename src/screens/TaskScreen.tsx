@@ -50,9 +50,9 @@ export function TaskScreen({ initialTasks, onTasksChange, palette, colorScheme, 
         filter={state.filter}
         today={toLocalDateString(new Date())}
         palette={palette}
-        onToggle={() => {}}
-        onRename={() => {}}
-        onDueDateChange={() => {}}
+        onToggle={(id) => dispatchAnimated({ type: 'toggled', id })}
+        onRename={(id, title) => dispatch({ type: 'renamed', id, title })}
+        onDueDateChange={(id, dueDate) => dispatchAnimated({ type: 'dueDateChanged', id, dueDate })}
         onDelete={() => {}}
       />
     </View>
