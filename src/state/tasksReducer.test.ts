@@ -77,3 +77,25 @@ describe('dueDateChanged', () => {
     expect(next.tasks[0].dueDate).toBeUndefined();
   });
 });
+
+describe('deleted', () => {
+  it('removes the task and remembers it with its position', () => {
+    const deletedTask = makeTask('b');
+    const state = stateWith(makeTask('a'), deletedTask, makeTask('c'));
+    const next = tasksReducer(state, { type: 'deleted', id: 'b' });
+    expect(next.tasks.map((task) => task.id)).toEqual(['a', 'c']);
+    expect(next.lastDeleted).toEqual({ task: deletedTask, index: 1 });
+  });
+
+  it('replaces the remembered task on a second delete', () => {
+    const state = stateWith(makeTask('a'), makeTask('b'));
+    const afterFirst = tasksReducer(state, { type: 'deleted', id: 'a' });
+    const afterSecond = tasksReducer(afterFirst, { type: 'deleted', id: 'b' });
+    expect(afterSecond.lastDeleted?.task.id).toBe('b');
+  });
+
+  it('ignores an unknown id', () => {
+    const state = stateWith(makeTask('a'));
+    expect(tasksReducer(state, { type: 'deleted', id: 'missing' })).toBe(state);
+  });
+});

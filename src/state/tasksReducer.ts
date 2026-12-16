@@ -16,7 +16,8 @@ export type TaskAction =
   | { type: 'added'; task: Task }
   | { type: 'toggled'; id: string }
   | { type: 'renamed'; id: string; title: string }
-  | { type: 'dueDateChanged'; id: string; dueDate: string | undefined };
+  | { type: 'dueDateChanged'; id: string; dueDate: string | undefined }
+  | { type: 'deleted'; id: string };
 
 type ActionHandlers = {
   [Type in TaskAction['type']]: (
@@ -24,6 +25,8 @@ type ActionHandlers = {
     action: Extract<TaskAction, { type: Type }>,
   ) => TasksState;
 };
+
+const NOT_FOUND = -1;
 
 function updateTask(
   state: TasksState,
@@ -42,6 +45,17 @@ const handlers: ActionHandlers = {
     return trimmedTitle === '' ? state : updateTask(state, id, () => ({ title: trimmedTitle }));
   },
   dueDateChanged: (state, { id, dueDate }) => updateTask(state, id, () => ({ dueDate })),
+  deleted: (state, { id }) => {
+    const index = state.tasks.findIndex((task) => task.id === id);
+    if (index === NOT_FOUND) {
+      return state;
+    }
+    return {
+      ...state,
+      tasks: state.tasks.filter((task) => task.id !== id),
+      lastDeleted: { task: state.tasks[index], index },
+    };
+  },
 };
 
 export function initTasksState(tasks: Task[]): TasksState {
