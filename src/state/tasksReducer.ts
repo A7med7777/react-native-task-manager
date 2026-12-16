@@ -17,7 +17,9 @@ export type TaskAction =
   | { type: 'toggled'; id: string }
   | { type: 'renamed'; id: string; title: string }
   | { type: 'dueDateChanged'; id: string; dueDate: string | undefined }
-  | { type: 'deleted'; id: string };
+  | { type: 'deleted'; id: string }
+  | { type: 'undoDeleted' }
+  | { type: 'undoExpired' };
 
 type ActionHandlers = {
   [Type in TaskAction['type']]: (
@@ -56,6 +58,15 @@ const handlers: ActionHandlers = {
       lastDeleted: { task: state.tasks[index], index },
     };
   },
+  undoDeleted: (state) => {
+    if (!state.lastDeleted) {
+      return state;
+    }
+    const { task, index } = state.lastDeleted;
+    const tasks = [...state.tasks.slice(0, index), task, ...state.tasks.slice(index)];
+    return { ...state, tasks, lastDeleted: undefined };
+  },
+  undoExpired: (state) => ({ ...state, lastDeleted: undefined }),
 };
 
 export function initTasksState(tasks: Task[]): TasksState {

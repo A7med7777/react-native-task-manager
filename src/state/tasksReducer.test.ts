@@ -99,3 +99,36 @@ describe('deleted', () => {
     expect(tasksReducer(state, { type: 'deleted', id: 'missing' })).toBe(state);
   });
 });
+
+describe('undoDeleted', () => {
+  it('restores the deleted task unchanged at its original position', () => {
+    const deletedTask = makeTask('b', { completed: true, dueDate: '2026-12-20', createdAt: 42 });
+    const state = stateWith(makeTask('a'), deletedTask, makeTask('c'));
+    const deleted = tasksReducer(state, { type: 'deleted', id: 'b' });
+    const restored = tasksReducer(deleted, { type: 'undoDeleted' });
+    expect(restored.tasks).toEqual(state.tasks);
+    expect(restored.lastDeleted).toBeUndefined();
+  });
+
+  it('after two deletes, restores only the most recent one', () => {
+    const state = stateWith(makeTask('a'), makeTask('b'));
+    const afterFirst = tasksReducer(state, { type: 'deleted', id: 'a' });
+    const afterSecond = tasksReducer(afterFirst, { type: 'deleted', id: 'b' });
+    const restored = tasksReducer(afterSecond, { type: 'undoDeleted' });
+    expect(restored.tasks.map((task) => task.id)).toEqual(['b']);
+  });
+
+  it('does nothing when there is nothing to undo', () => {
+    const state = stateWith(makeTask('a'));
+    expect(tasksReducer(state, { type: 'undoDeleted' })).toBe(state);
+  });
+});
+
+describe('undoExpired', () => {
+  it('forgets the deleted task so it can no longer be restored', () => {
+    const deleted = tasksReducer(stateWith(makeTask('a')), { type: 'deleted', id: 'a' });
+    const expired = tasksReducer(deleted, { type: 'undoExpired' });
+    expect(expired.lastDeleted).toBeUndefined();
+    expect(tasksReducer(expired, { type: 'undoDeleted' }).tasks).toEqual([]);
+  });
+});
