@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer } from 'react';
 import { LayoutAnimation, StyleSheet, View } from 'react-native';
 import { AddTaskForm } from '../components/AddTaskForm';
+import { FilterBar } from '../components/FilterBar';
 import { Header } from '../components/Header';
 import { TaskList } from '../components/TaskList';
 import { UndoSnackbar } from '../components/UndoSnackbar';
@@ -48,6 +49,11 @@ export function TaskScreen({ initialTasks, onTasksChange, palette, colorScheme, 
         onToggleTheme={onToggleTheme}
       />
       <AddTaskForm palette={palette} onAdd={addTask} />
+      <FilterBar
+        palette={palette}
+        selected={state.filter}
+        onSelect={(filter) => dispatchAnimated({ type: 'filterChanged', filter })}
+      />
       <TaskList
         tasks={visibleTasks}
         filter={state.filter}

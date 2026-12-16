@@ -131,3 +131,22 @@ describe('TaskScreen delete and undo', () => {
     expect(screen.getByText('No tasks yet. Add one above.')).toBeOnTheScreen();
   });
 });
+
+describe('TaskScreen filters', () => {
+  it('starts on All and narrows the list to the chosen filter', async () => {
+    await renderScreen([task('a', { title: 'Open' }), task('b', { title: 'Finished', completed: true })]);
+    expect(screen.getByRole('tab', { name: 'Show all tasks' })).toBeSelected();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Show done tasks' }));
+    expect(visibleTitles()).toEqual(['Finished']);
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Show active tasks' }));
+    expect(visibleTitles()).toEqual(['Open']);
+  });
+
+  it('shows the filter empty message when nothing matches', async () => {
+    await renderScreen([task('a', { title: 'Open' })]);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Show done tasks' }));
+    expect(screen.getByText('No completed tasks yet.')).toBeOnTheScreen();
+  });
+});
