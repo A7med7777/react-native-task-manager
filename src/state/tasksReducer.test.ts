@@ -132,3 +132,10 @@ describe('undoExpired', () => {
     expect(tasksReducer(expired, { type: 'undoDeleted' }).tasks).toEqual([]);
   });
 });
+
+describe('filterChanged', () => {
+  it('selects the given filter', () => {
+    const next = tasksReducer(stateWith(), { type: 'filterChanged', filter: 'done' });
+    expect(next.filter).toBe('done');
+  });
+});

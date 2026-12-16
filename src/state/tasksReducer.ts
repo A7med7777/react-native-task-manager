@@ -19,7 +19,8 @@ export type TaskAction =
   | { type: 'dueDateChanged'; id: string; dueDate: string | undefined }
   | { type: 'deleted'; id: string }
   | { type: 'undoDeleted' }
-  | { type: 'undoExpired' };
+  | { type: 'undoExpired' }
+  | { type: 'filterChanged'; filter: TaskFilter };
 
 type ActionHandlers = {
   [Type in TaskAction['type']]: (
@@ -67,6 +68,7 @@ const handlers: ActionHandlers = {
     return { ...state, tasks, lastDeleted: undefined };
   },
   undoExpired: (state) => ({ ...state, lastDeleted: undefined }),
+  filterChanged: (state, { filter }) => ({ ...state, filter }),
 };
 
 export function initTasksState(tasks: Task[]): TasksState {
