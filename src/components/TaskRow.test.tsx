@@ -52,3 +52,38 @@ describe('TaskRow completed styling', () => {
     expect(screen.getByText('Water plants')).not.toHaveStyle({ textDecorationLine: 'line-through' });
   });
 });
+
+describe('TaskRow inline edit', () => {
+  const startEditing = () => fireEvent.press(screen.getByRole('button', { name: 'Edit "Water plants"' }));
+
+  it('turns the title into a text field holding the current title', async () => {
+    await renderRow();
+    await startEditing();
+    expect(screen.getByLabelText('Task title')).toHaveDisplayValue('Water plants');
+  });
+
+  it('saves on submit and leaves edit mode', async () => {
+    const { onRename } = await renderRow();
+    await startEditing();
+    await fireEvent.changeText(screen.getByLabelText('Task title'), 'Water the plants');
+    await fireEvent(screen.getByLabelText('Task title'), 'submitEditing');
+    expect(onRename).toHaveBeenCalledWith('t1', 'Water the plants');
+    expect(screen.queryByLabelText('Task title')).not.toBeOnTheScreen();
+  });
+
+  it('saves on blur', async () => {
+    const { onRename } = await renderRow();
+    await startEditing();
+    await fireEvent.changeText(screen.getByLabelText('Task title'), 'Repot cactus');
+    await fireEvent(screen.getByLabelText('Task title'), 'blur');
+    expect(onRename).toHaveBeenCalledWith('t1', 'Repot cactus');
+  });
+
+  it('shows the previous title again after saving a blank one', async () => {
+    await renderRow();
+    await startEditing();
+    await fireEvent.changeText(screen.getByLabelText('Task title'), '   ');
+    await fireEvent(screen.getByLabelText('Task title'), 'submitEditing');
+    expect(screen.getByText('Water plants')).toBeOnTheScreen();
+  });
+});

@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MIN_TAP_TARGET } from '../constants';
 import { Task } from '../domain/task';
 import { Palette } from '../theme/palettes';
@@ -15,7 +16,17 @@ export interface TaskRowProps {
 
 const CHECKBOX_SIZE = 24;
 
-export function TaskRow({ task, palette, onToggle }: TaskRowProps) {
+export function TaskRow({ task, palette, onToggle, onRename }: TaskRowProps) {
+  const [draftTitle, setDraftTitle] = useState<string>();
+  const isEditing = draftTitle !== undefined;
+
+  const saveTitle = () => {
+    if (draftTitle !== undefined) {
+      onRename(task.id, draftTitle);
+    }
+    setDraftTitle(undefined);
+  };
+
   return (
     <View style={[styles.row, { backgroundColor: palette.surface, borderColor: palette.border }]}>
       <Pressable
@@ -35,15 +46,34 @@ export function TaskRow({ task, palette, onToggle }: TaskRowProps) {
           {task.completed && <Text style={[styles.checkmark, { color: palette.onPrimary }]}>✓</Text>}
         </View>
       </Pressable>
-      <Text
-        style={[
-          styles.title,
-          { color: palette.text },
-          task.completed && [styles.completedTitle, { color: palette.mutedText }],
-        ]}
-      >
-        {task.title}
-      </Text>
+      {isEditing ? (
+        <TextInput
+          accessibilityLabel="Task title"
+          autoFocus
+          value={draftTitle}
+          onChangeText={setDraftTitle}
+          onSubmitEditing={saveTitle}
+          onBlur={saveTitle}
+          style={[styles.title, styles.titleInput, { color: palette.text, borderColor: palette.primary }]}
+        />
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Edit "${task.title}"`}
+          onPress={() => setDraftTitle(task.title)}
+          style={({ pressed }) => [styles.titleButton, pressed && { backgroundColor: palette.pressed }]}
+        >
+          <Text
+            style={[
+              styles.title,
+              { color: palette.text },
+              task.completed && [styles.completedTitle, { color: palette.mutedText }],
+            ]}
+          >
+            {task.title}
+          </Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -71,6 +101,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkmark: { fontSize: 15, fontWeight: '800' },
-  title: { flex: 1, fontSize: 16 },
+  titleButton: { flex: 1, minHeight: MIN_TAP_TARGET, justifyContent: 'center', borderRadius: 6 },
+  title: { fontSize: 16 },
+  titleInput: { flex: 1, minHeight: MIN_TAP_TARGET, borderBottomWidth: 2, paddingVertical: 0 },
   completedTitle: { textDecorationLine: 'line-through' },
 });
