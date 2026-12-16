@@ -91,3 +91,18 @@ describe('usePersistentState load failure', () => {
     expect(store.setItem).not.toHaveBeenCalled();
   });
 });
+
+describe('usePersistentState save failure', () => {
+  it('logs a failed write instead of swallowing it', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const writeError = new Error('quota exceeded');
+    const store = fakeStoreReturning(Promise.resolve(null));
+    store.setItem.mockRejectedValue(writeError);
+    const { result } = await renderHook(() => usePersistentState(KEY, 'a', store));
+
+    await act(async () => result.current.setValue('b'));
+
+    expect(consoleError).toHaveBeenCalledWith(expect.stringContaining(KEY), writeError);
+    consoleError.mockRestore();
+  });
+});

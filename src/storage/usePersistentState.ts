@@ -53,7 +53,9 @@ export function usePersistentState<T>(
     (next: T) => {
       setStateValue(next);
       if (isLoaded) {
-        store.setItem(key, JSON.stringify(next));
+        store.setItem(key, JSON.stringify(next)).catch((error: unknown) => {
+          console.error(`Failed to save "${key}" to storage`, toError(error));
+        });
       }
     },
     [key, store, isLoaded],
