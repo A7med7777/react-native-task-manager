@@ -41,3 +41,7 @@ function compareForDisplay(a: Task, b: Task): number {
 export function sortTasks(tasks: Task[]): Task[] {
   return [...tasks].sort(compareForDisplay);
 }
+
+export function countCompleted(tasks: Task[]): number {
+  return filterTasks(tasks, 'done').length;
+}

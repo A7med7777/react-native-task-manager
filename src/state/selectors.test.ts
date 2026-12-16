@@ -1,5 +1,5 @@
 import { Task } from '../domain/task';
-import { filterTasks, sortTasks } from './selectors';
+import { countCompleted, filterTasks, sortTasks } from './selectors';
 
 const makeTask = (id: string, overrides: Partial<Task> = {}): Task => ({
   id,
@@ -59,5 +59,16 @@ describe('sortTasks', () => {
     const stored = [undatedOld, dueSooner];
     sortTasks(stored);
     expect(ids(stored)).toEqual(['undated-old', 'due-sooner']);
+  });
+});
+
+describe('countCompleted', () => {
+  it('is zero for an empty list', () => {
+    expect(countCompleted([])).toBe(0);
+  });
+
+  it('counts only completed tasks', () => {
+    const tasks = [makeTask('a', { completed: true }), makeTask('b'), makeTask('c', { completed: true })];
+    expect(countCompleted(tasks)).toBe(2);
   });
 });
