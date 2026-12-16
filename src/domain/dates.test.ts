@@ -1,4 +1,4 @@
-import { parseLocalDate, toLocalDateString } from './dates';
+import { msUntilNextLocalMidnight, parseLocalDate, toLocalDateString } from './dates';
 
 describe('toLocalDateString', () => {
   it('formats a date as zero-padded YYYY-MM-DD', () => {
@@ -20,5 +20,22 @@ describe('parseLocalDate', () => {
 
   it('round-trips with toLocalDateString', () => {
     expect(toLocalDateString(parseLocalDate('2026-12-31'))).toBe('2026-12-31');
+  });
+});
+
+describe('msUntilNextLocalMidnight', () => {
+  const HOUR_MS = 60 * 60 * 1000;
+
+  it('counts down to the coming local midnight', () => {
+    expect(msUntilNextLocalMidnight(new Date(2026, 11, 16, 23, 59, 59))).toBe(1_000);
+  });
+
+  it('is a full day when called exactly at midnight', () => {
+    expect(msUntilNextLocalMidnight(new Date(2026, 11, 16))).toBe(24 * HOUR_MS);
+  });
+
+  it('follows the local calendar across daylight-saving changes', () => {
+    expect(msUntilNextLocalMidnight(new Date(2026, 2, 8))).toBe(23 * HOUR_MS);
+    expect(msUntilNextLocalMidnight(new Date(2026, 10, 1))).toBe(25 * HOUR_MS);
   });
 });
