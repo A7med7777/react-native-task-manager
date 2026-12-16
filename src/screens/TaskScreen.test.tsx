@@ -150,3 +150,17 @@ describe('TaskScreen filters', () => {
     expect(screen.getByText('No completed tasks yet.')).toBeOnTheScreen();
   });
 });
+
+describe('TaskScreen overdue at midnight', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('highlights a task due today as overdue once the day rolls over', async () => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 16, 23, 59, 59) });
+    await renderScreen([task('a', { title: 'Alpha', dueDate: '2026-12-16' })]);
+    expect(screen.getByText('Due 2026-12-16')).toBeOnTheScreen();
+
+    await act(async () => jest.advanceTimersByTime(2_000));
+
+    expect(screen.getByText('Overdue 2026-12-16')).toBeOnTheScreen();
+  });
+});

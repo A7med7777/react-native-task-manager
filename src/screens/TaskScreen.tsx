@@ -5,8 +5,8 @@ import { FilterBar } from '../components/FilterBar';
 import { Header } from '../components/Header';
 import { TaskList } from '../components/TaskList';
 import { UndoSnackbar } from '../components/UndoSnackbar';
-import { toLocalDateString } from '../domain/dates';
 import { createTask, Task } from '../domain/task';
+import { useToday } from '../hooks/useToday';
 import { countCompleted, filterTasks, sortTasks } from '../state/selectors';
 import { initTasksState, TaskAction, tasksReducer } from '../state/tasksReducer';
 import { ColorScheme } from '../theme/colorScheme';
@@ -24,6 +24,7 @@ const newTaskId = () => `${Date.now().toString(36)}-${Math.random().toString(36)
 
 export function TaskScreen({ initialTasks, onTasksChange, palette, colorScheme, onToggleTheme }: TaskScreenProps) {
   const [state, dispatch] = useReducer(tasksReducer, initialTasks, initTasksState);
+  const today = useToday();
 
   useEffect(() => onTasksChange(state.tasks), [state.tasks, onTasksChange]);
 
@@ -57,7 +58,7 @@ export function TaskScreen({ initialTasks, onTasksChange, palette, colorScheme, 
       <TaskList
         tasks={visibleTasks}
         filter={state.filter}
-        today={toLocalDateString(new Date())}
+        today={today}
         palette={palette}
         onToggle={(id) => dispatchAnimated({ type: 'toggled', id })}
         onRename={(id, title) => dispatch({ type: 'renamed', id, title })}
