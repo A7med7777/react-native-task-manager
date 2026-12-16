@@ -3,6 +3,7 @@ import { UNDO_TIMEOUT_MS } from '../constants';
 import { Task } from '../domain/task';
 import { PALETTES } from '../theme/palettes';
 import { TaskScreen } from './TaskScreen';
+import { pinPlatformOS } from '../testing/pinPlatformOS';
 
 const task = (id: string, overrides: Partial<Task> = {}): Task => ({
   id,
@@ -62,6 +63,8 @@ describe('TaskScreen completing', () => {
 });
 
 describe('TaskScreen editing', () => {
+  pinPlatformOS('android');
+
   it('renames a task inline and keeps the old title when the edit is blank', async () => {
     const { onTasksChange } = await renderScreen([task('a', { title: 'Alpha' })]);
 

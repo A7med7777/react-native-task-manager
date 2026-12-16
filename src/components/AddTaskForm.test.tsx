@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { PALETTES } from '../theme/palettes';
 import { AddTaskForm } from './AddTaskForm';
+import { pinPlatformOS } from '../testing/pinPlatformOS';
 
 async function renderForm() {
   const onAdd = jest.fn();
@@ -13,6 +14,8 @@ async function renderForm() {
 }
 
 describe('AddTaskForm', () => {
+  pinPlatformOS('android');
+
   it('disables Add while the title is empty', async () => {
     const { addButton } = await renderForm();
     expect(addButton).toBeDisabled();

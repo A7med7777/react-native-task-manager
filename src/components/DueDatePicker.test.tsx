@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { DueDatePicker } from './DueDatePicker';
+import { pinPlatformOS } from '../testing/pinPlatformOS';
 
 async function renderPicker(dueDate?: string) {
   const onChange = jest.fn();
@@ -8,7 +9,9 @@ async function renderPicker(dueDate?: string) {
   return { onChange, onClose, picker: screen.getByTestId('native-date-picker') };
 }
 
-describe('DueDatePicker', () => {
+describe('DueDatePicker on Android', () => {
+  pinPlatformOS('android');
+
   it('reports a picked date as a local YYYY-MM-DD string and closes', async () => {
     const { onChange, onClose, picker } = await renderPicker();
     await fireEvent(picker, 'valueChange', { nativeEvent: {} }, new Date(2026, 11, 24, 23, 30));

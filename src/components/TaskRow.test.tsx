@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Task } from '../domain/task';
 import { PALETTES } from '../theme/palettes';
 import { TaskRow } from './TaskRow';
+import { pinPlatformOS } from '../testing/pinPlatformOS';
 
 const TODAY = '2026-12-16';
 const palette = PALETTES.light;
@@ -97,6 +98,8 @@ describe('TaskRow delete', () => {
 });
 
 describe('TaskRow due date', () => {
+  pinPlatformOS('android');
+
   it('changes the due date through the picker', async () => {
     const { onDueDateChange } = await renderRow({ dueDate: '2026-12-20' });
     await fireEvent.press(screen.getByRole('button', { name: 'Due 2026-12-20, change due date' }));
