@@ -5,13 +5,15 @@ import { STORAGE_KEYS } from './src/constants';
 import { Task } from './src/domain/task';
 import { TaskScreen } from './src/screens/TaskScreen';
 import { usePersistentState } from './src/storage/usePersistentState';
-import { resolveColorScheme } from './src/theme/colorScheme';
+import { resolveColorScheme, ThemeOverride, toggledOverride } from './src/theme/colorScheme';
 import { PALETTES } from './src/theme/palettes';
 
 const NO_TASKS: Task[] = [];
+const FOLLOW_SYSTEM: ThemeOverride = 'system';
 
 export default function App() {
-  const colorScheme = resolveColorScheme('system', useColorScheme());
+  const themeOverride = usePersistentState(STORAGE_KEYS.themeOverride, FOLLOW_SYSTEM, AsyncStorage);
+  const colorScheme = resolveColorScheme(themeOverride.value, useColorScheme());
   const palette = PALETTES[colorScheme];
   const storedTasks = usePersistentState(STORAGE_KEYS.tasks, NO_TASKS, AsyncStorage);
 
@@ -28,7 +30,7 @@ export default function App() {
           onTasksChange={storedTasks.setValue}
           palette={palette}
           colorScheme={colorScheme}
-          onToggleTheme={() => {}}
+          onToggleTheme={() => themeOverride.setValue(toggledOverride(colorScheme))}
         />
       ) : (
         <ActivityIndicator accessibilityLabel="Loading tasks" color={palette.primary} style={styles.centered} />
