@@ -7,25 +7,27 @@ import { DueDatePicker } from './DueDatePicker';
 interface DueDateFieldProps {
   palette: Palette;
   dueDate?: string;
+  isOverdue?: boolean;
   onChange: (dueDate: string | undefined) => void;
 }
 
 /** A tappable due-date label that opens the picker to set, change or clear the date. */
-export function DueDateField({ palette, dueDate, onChange }: DueDateFieldProps) {
+export function DueDateField({ palette, dueDate, isOverdue = false, onChange }: DueDateFieldProps) {
   const [isPicking, setIsPicking] = useState(false);
   const hasDueDate = dueDate !== undefined;
-  const textColor = hasDueDate ? palette.primary : palette.mutedText;
+  const textColor = isOverdue ? palette.danger : hasDueDate ? palette.primary : palette.mutedText;
+  const dueDateText = `${isOverdue ? 'Overdue' : 'Due'} ${dueDate}`;
 
   return (
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={hasDueDate ? `Due ${dueDate}, change due date` : 'Set due date'}
+        accessibilityLabel={hasDueDate ? `${dueDateText}, change due date` : 'Set due date'}
         onPress={() => setIsPicking(true)}
         style={({ pressed }) => [styles.button, pressed && { backgroundColor: palette.pressed }]}
       >
-        <Text style={[styles.label, { color: textColor }]}>
-          {hasDueDate ? `Due ${dueDate}` : '+ Due date'}
+        <Text style={[styles.label, { color: textColor }, isOverdue && styles.overdue]}>
+          {hasDueDate ? dueDateText : '+ Due date'}
         </Text>
       </Pressable>
       {isPicking && (
@@ -44,4 +46,5 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   label: { fontSize: 13 },
+  overdue: { fontWeight: '700' },
 });

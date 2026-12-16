@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { MIN_TAP_TARGET } from '../constants';
-import { Task } from '../domain/task';
+import { MIN_TAP_TARGET, PRESSED_OPACITY } from '../constants';
+import { isOverdue, Task } from '../domain/task';
 import { Palette } from '../theme/palettes';
+import { DueDateField } from './DueDateField';
 
 export interface TaskRowProps {
   task: Task;
@@ -16,7 +17,15 @@ export interface TaskRowProps {
 
 const CHECKBOX_SIZE = 24;
 
-export function TaskRow({ task, palette, onToggle, onRename }: TaskRowProps) {
+export function TaskRow({
+  task,
+  today,
+  palette,
+  onToggle,
+  onRename,
+  onDueDateChange,
+  onDelete,
+}: TaskRowProps) {
   const [draftTitle, setDraftTitle] = useState<string>();
   const isEditing = draftTitle !== undefined;
 
@@ -46,6 +55,7 @@ export function TaskRow({ task, palette, onToggle, onRename }: TaskRowProps) {
           {task.completed && <Text style={[styles.checkmark, { color: palette.onPrimary }]}>✓</Text>}
         </View>
       </Pressable>
+      <View style={styles.body}>
       {isEditing ? (
         <TextInput
           accessibilityLabel="Task title"
@@ -74,6 +84,21 @@ export function TaskRow({ task, palette, onToggle, onRename }: TaskRowProps) {
           </Text>
         </Pressable>
       )}
+      <DueDateField
+        palette={palette}
+        dueDate={task.dueDate}
+        isOverdue={isOverdue(task, today)}
+        onChange={(dueDate) => onDueDateChange(task.id, dueDate)}
+      />
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Delete "${task.title}"`}
+        onPress={() => onDelete(task.id)}
+        style={({ pressed }) => [styles.tapTarget, pressed && { opacity: PRESSED_OPACITY }]}
+      >
+        <Text style={[styles.deleteIcon, { color: palette.danger }]}>✕</Text>
+      </Pressable>
     </View>
   );
 }
@@ -101,8 +126,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkmark: { fontSize: 15, fontWeight: '800' },
-  titleButton: { flex: 1, minHeight: MIN_TAP_TARGET, justifyContent: 'center', borderRadius: 6 },
+  body: { flex: 1, paddingVertical: 4 },
+  titleButton: { minHeight: MIN_TAP_TARGET, justifyContent: 'center', borderRadius: 6 },
   title: { fontSize: 16 },
-  titleInput: { flex: 1, minHeight: MIN_TAP_TARGET, borderBottomWidth: 2, paddingVertical: 0 },
+  titleInput: { minHeight: MIN_TAP_TARGET, borderBottomWidth: 2, paddingVertical: 0 },
   completedTitle: { textDecorationLine: 'line-through' },
+  deleteIcon: { fontSize: 18, fontWeight: '600' },
 });
