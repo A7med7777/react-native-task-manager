@@ -1,7 +1,12 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { useState } from 'react';
+import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { MIN_TAP_TARGET } from '../constants';
 import { parseLocalDate, toLocalDateString } from '../domain/dates';
+import { Palette } from '../theme/palettes';
 
 interface DueDatePickerProps {
+  palette: Palette;
   dueDate?: string;
   onChange: (dueDate: string | undefined) => void;
   onClose: () => void;
@@ -10,10 +15,17 @@ interface DueDatePickerProps {
 const CLEAR_BUTTON = { label: 'Clear' };
 
 /**
- * Bridges the native Date picker to the app's "YYYY-MM-DD" due-date strings. On Android,
- * rendering it opens a dialog; the parent unmounts it via onClose once the user responds.
+ * Bridges the native Date picker to the app's "YYYY-MM-DD" due-date strings. Android shows
+ * a dialog that answers once; iOS shows an inline calendar the user confirms in a sheet.
+ * The parent unmounts the picker via onClose once the user responds.
  */
-export function DueDatePicker({ dueDate, onChange, onClose }: DueDatePickerProps) {
+export function DueDatePicker(props: DueDatePickerProps) {
+  return Platform.OS === 'ios' ? <DueDateSheet {...props} /> : <DueDateDialog {...props} />;
+}
+
+const initialDate = (dueDate?: string) => (dueDate === undefined ? new Date() : parseLocalDate(dueDate));
+
+function DueDateDialog({ dueDate, onChange, onClose }: DueDatePickerProps) {
   const closeWith = (nextDueDate: string | undefined) => {
     onClose();
     onChange(nextDueDate);
@@ -22,7 +34,7 @@ export function DueDatePicker({ dueDate, onChange, onClose }: DueDatePickerProps
   return (
     <DateTimePicker
       mode="date"
-      value={dueDate === undefined ? new Date() : parseLocalDate(dueDate)}
+      value={initialDate(dueDate)}
       neutralButton={CLEAR_BUTTON}
       onValueChange={(_event, date) => closeWith(toLocalDateString(date))}
       onNeutralButtonPress={() => closeWith(undefined)}
@@ -30,3 +42,68 @@ export function DueDatePicker({ dueDate, onChange, onClose }: DueDatePickerProps
     />
   );
 }
+
+function DueDateSheet({ palette, dueDate, onChange, onClose }: DueDatePickerProps) {
+  const [pendingDate, setPendingDate] = useState(() => initialDate(dueDate));
+  const closeWith = (nextDueDate: string | undefined) => {
+    onClose();
+    onChange(nextDueDate);
+  };
+
+  return (
+    <Modal transparent animationType="slide">
+      <View style={styles.backdrop}>
+        <View style={[styles.sheet, { backgroundColor: palette.surface }]}>
+          <View style={styles.actions}>
+            <SheetButton palette={palette} label="Cancel" accessibilityLabel="Cancel" onPress={onClose} />
+            <View style={styles.spacer} />
+            <SheetButton palette={palette} label="Clear" accessibilityLabel="Clear due date" onPress={() => closeWith(undefined)} />
+            <SheetButton
+              palette={palette}
+              label="Done"
+              accessibilityLabel="Save due date"
+              onPress={() => closeWith(toLocalDateString(pendingDate))}
+            />
+          </View>
+          <DateTimePicker
+            mode="date"
+            display="inline"
+            themeVariant={palette.colorScheme}
+            accentColor={palette.primary}
+            value={pendingDate}
+            onValueChange={(_event, date) => setPendingDate(date)}
+          />
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+interface SheetButtonProps {
+  palette: Palette;
+  label: string;
+  accessibilityLabel: string;
+  onPress: () => void;
+}
+
+function SheetButton({ palette, label, accessibilityLabel, onPress }: SheetButtonProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={({ pressed }) => [styles.button, pressed && { backgroundColor: palette.pressed }]}
+    >
+      <Text style={[styles.buttonLabel, { color: palette.primary }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0, 0, 0, 0.4)' },
+  sheet: { borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingHorizontal: 8, paddingBottom: 32 },
+  actions: { flexDirection: 'row' },
+  spacer: { flex: 1 },
+  button: { borderRadius: 8, minHeight: MIN_TAP_TARGET, minWidth: MIN_TAP_TARGET, justifyContent: 'center', paddingHorizontal: 12 },
+  buttonLabel: { fontSize: 17 },
+});

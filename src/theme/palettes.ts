@@ -1,6 +1,7 @@
 import { ColorScheme } from './colorScheme';
 
 export interface Palette {
+  colorScheme: ColorScheme;
   background: string;
   surface: string;
   border: string;
@@ -16,6 +17,7 @@ export interface Palette {
 
 export const PALETTES: Record<ColorScheme, Palette> = {
   light: {
+    colorScheme: 'light',
     background: '#F4F5F7',
     surface: '#FFFFFF',
     border: '#D9DCE1',
@@ -29,6 +31,7 @@ export const PALETTES: Record<ColorScheme, Palette> = {
     onSnackbar: '#FFFFFF',
   },
   dark: {
+    colorScheme: 'dark',
     background: '#121316',
     surface: '#1E2025',
     border: '#33363D',

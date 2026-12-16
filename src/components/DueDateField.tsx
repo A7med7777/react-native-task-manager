@@ -31,7 +31,7 @@ export function DueDateField({ palette, dueDate, isOverdue = false, onChange }: 
         </Text>
       </Pressable>
       {isPicking && (
-        <DueDatePicker dueDate={dueDate} onChange={onChange} onClose={() => setIsPicking(false)} />
+        <DueDatePicker palette={palette} dueDate={dueDate} onChange={onChange} onClose={() => setIsPicking(false)} />
       )}
     </>
   );
