@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export interface KeyValueStore {
   getItem(key: string): Promise<string | null>;
@@ -7,6 +7,7 @@ export interface KeyValueStore {
 
 export interface PersistentState<T> {
   value: T;
+  setValue: (next: T) => void;
   isLoaded: boolean;
 }
 
@@ -15,17 +16,25 @@ export function usePersistentState<T>(
   initialValue: T,
   store: KeyValueStore,
 ): PersistentState<T> {
-  const [value, setValue] = useState(initialValue);
+  const [value, setStateValue] = useState(initialValue);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     store.getItem(key).then((stored) => {
       if (stored !== null) {
-        setValue(JSON.parse(stored) as T);
+        setStateValue(JSON.parse(stored) as T);
       }
       setIsLoaded(true);
     });
   }, [key, store]);
 
-  return { value, isLoaded };
+  const setValue = useCallback(
+    (next: T) => {
+      setStateValue(next);
+      store.setItem(key, JSON.stringify(next));
+    },
+    [key, store],
+  );
+
+  return { value, setValue, isLoaded };
 }

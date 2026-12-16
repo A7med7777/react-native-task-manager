@@ -45,3 +45,15 @@ describe('usePersistentState loading', () => {
     expect(result.current.value).toBe('initial');
   });
 });
+
+describe('usePersistentState saving', () => {
+  it('updates the value and writes it to storage as JSON', async () => {
+    const store = fakeStoreReturning(Promise.resolve(null));
+    const { result } = await renderHook(() => usePersistentState(KEY, ['a'], store));
+
+    await act(async () => result.current.setValue(['a', 'b']));
+
+    expect(result.current.value).toEqual(['a', 'b']);
+    expect(store.setItem).toHaveBeenCalledWith(KEY, JSON.stringify(['a', 'b']));
+  });
+});
