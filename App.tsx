@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, StatusBar as NativeStatusBar, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { STORAGE_KEYS } from './src/constants';
 import { Task } from './src/domain/task';
 import { TaskScreen } from './src/screens/TaskScreen';
@@ -12,13 +13,22 @@ const NO_TASKS: Task[] = [];
 const FOLLOW_SYSTEM: ThemeOverride = 'system';
 
 export default function App() {
+  return (
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <TaskManager />
+    </SafeAreaProvider>
+  );
+}
+
+function TaskManager() {
+  const { top: topInset } = useSafeAreaInsets();
   const themeOverride = usePersistentState(STORAGE_KEYS.themeOverride, FOLLOW_SYSTEM, AsyncStorage);
   const colorScheme = resolveColorScheme(themeOverride.value, useColorScheme());
   const palette = PALETTES[colorScheme];
   const storedTasks = usePersistentState(STORAGE_KEYS.tasks, NO_TASKS, AsyncStorage);
 
   return (
-    <View style={[styles.root, { backgroundColor: palette.background }]}>
+    <View testID="app-root" style={[styles.root, { backgroundColor: palette.background, paddingTop: topInset }]}>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
       {storedTasks.loadError ? (
         <Text accessibilityRole="alert" style={[styles.loadError, { color: palette.danger }]}>
@@ -40,8 +50,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  // Android draws edge-to-edge, so keep content below the status bar.
-  root: { flex: 1, paddingTop: NativeStatusBar.currentHeight },
+  root: { flex: 1 },
   centered: { flex: 1 },
   loadError: { margin: 24, fontSize: 16, textAlign: 'center' },
 });

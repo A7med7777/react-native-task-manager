@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import App from './App';
 import { STORAGE_KEYS } from './src/constants';
 import { Task } from './src/domain/task';
@@ -7,11 +8,13 @@ import { Task } from './src/domain/task';
 const storedTask: Task = { id: 's1', title: 'Stored task', completed: false, createdAt: 1 };
 
 const inMemoryGetItem = jest.mocked(AsyncStorage.getItem).getMockImplementation()!;
+const contextInsets = jest.mocked(useSafeAreaInsets).getMockImplementation()!;
 
 beforeEach(async () => {
   await AsyncStorage.clear();
   jest.clearAllMocks();
   jest.mocked(AsyncStorage.getItem).mockImplementation(inMemoryGetItem);
+  jest.mocked(useSafeAreaInsets).mockImplementation(contextInsets);
 });
 
 describe('App loading', () => {
@@ -26,6 +29,14 @@ describe('App loading', () => {
     await AsyncStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify([storedTask]));
     await render(<App />);
     expect(await screen.findByRole('checkbox', { name: 'Complete "Stored task"' })).toBeOnTheScreen();
+  });
+});
+
+describe('App layout', () => {
+  it('keeps content below the status bar and notch', async () => {
+    jest.mocked(useSafeAreaInsets).mockReturnValue({ top: 47, bottom: 34, left: 0, right: 0 });
+    await render(<App />);
+    expect(screen.getByTestId('app-root')).toHaveStyle({ paddingTop: 47 });
   });
 });
 
