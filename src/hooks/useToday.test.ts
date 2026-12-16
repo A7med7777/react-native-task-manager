@@ -19,8 +19,8 @@ describe('useToday', () => {
   });
 
   it('stops its midnight timer when unmounted', async () => {
-    const setTimeoutSpy = jest.spyOn(global, 'setTimeout');
-    const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout');
+    const setTimeoutSpy = jest.spyOn(globalThis, 'setTimeout');
+    const clearTimeoutSpy = jest.spyOn(globalThis, 'clearTimeout');
     const { unmount } = await renderHook(() => useToday());
     const midnightTimerIndex = setTimeoutSpy.mock.calls.findIndex(([, delay]) => delay === 1_000);
     expect(midnightTimerIndex).not.toBe(-1);
