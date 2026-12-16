@@ -25,30 +25,31 @@ export function DueDatePicker(props: DueDatePickerProps) {
 
 const initialDate = (dueDate?: string) => (dueDate === undefined ? new Date() : parseLocalDate(dueDate));
 
-function DueDateDialog({ dueDate, onChange, onClose }: DueDatePickerProps) {
-  const closeWith = (nextDueDate: string | undefined) => {
-    onClose();
-    onChange(nextDueDate);
-  };
+/** Closes the picker, then reports the user's answer. */
+function respond({ onClose, onChange }: DueDatePickerProps, nextDueDate: string | undefined) {
+  onClose();
+  onChange(nextDueDate);
+}
+
+function DueDateDialog(props: DueDatePickerProps) {
+  const closeWith = (nextDueDate: string | undefined) => respond(props, nextDueDate);
 
   return (
     <DateTimePicker
       mode="date"
-      value={initialDate(dueDate)}
+      value={initialDate(props.dueDate)}
       neutralButton={CLEAR_BUTTON}
       onValueChange={(_event, date) => closeWith(toLocalDateString(date))}
       onNeutralButtonPress={() => closeWith(undefined)}
-      onDismiss={onClose}
+      onDismiss={props.onClose}
     />
   );
 }
 
-function DueDateSheet({ palette, dueDate, onChange, onClose }: DueDatePickerProps) {
+function DueDateSheet(props: DueDatePickerProps) {
+  const { palette, dueDate, onClose } = props;
   const [pendingDate, setPendingDate] = useState(() => initialDate(dueDate));
-  const closeWith = (nextDueDate: string | undefined) => {
-    onClose();
-    onChange(nextDueDate);
-  };
+  const closeWith = (nextDueDate: string | undefined) => respond(props, nextDueDate);
 
   return (
     <Modal transparent animationType="slide">
