@@ -28,3 +28,14 @@ describe('App loading', () => {
     expect(await screen.findByRole('checkbox', { name: 'Complete "Stored task"' })).toBeOnTheScreen();
   });
 });
+
+describe('App persistence', () => {
+  it('saves a newly added task to storage', async () => {
+    await render(<App />);
+    await fireEvent.changeText(await screen.findByLabelText('New task title'), 'Persist me');
+    await fireEvent.press(screen.getByRole('button', { name: 'Add task' }));
+
+    const saved: Task[] = JSON.parse((await AsyncStorage.getItem(STORAGE_KEYS.tasks)) ?? '[]');
+    expect(saved.map((task) => task.title)).toEqual(['Persist me']);
+  });
+});
