@@ -24,3 +24,22 @@ describe('added', () => {
     expect(next.tasks.map((task) => task.id)).toEqual(['a', 'b']);
   });
 });
+
+describe('toggled', () => {
+  it('marks an incomplete task complete', () => {
+    const next = tasksReducer(stateWith(makeTask('a')), { type: 'toggled', id: 'a' });
+    expect(next.tasks[0].completed).toBe(true);
+  });
+
+  it('marks a completed task incomplete again', () => {
+    const state = stateWith(makeTask('a', { completed: true }));
+    const next = tasksReducer(state, { type: 'toggled', id: 'a' });
+    expect(next.tasks[0].completed).toBe(false);
+  });
+
+  it('leaves other tasks untouched', () => {
+    const other = makeTask('b');
+    const next = tasksReducer(stateWith(makeTask('a'), other), { type: 'toggled', id: 'a' });
+    expect(next.tasks[1]).toBe(other);
+  });
+});

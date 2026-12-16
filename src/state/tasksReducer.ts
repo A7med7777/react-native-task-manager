@@ -12,7 +12,9 @@ export interface TasksState {
   lastDeleted?: DeletedTask;
 }
 
-export type TaskAction = { type: 'added'; task: Task };
+export type TaskAction =
+  | { type: 'added'; task: Task }
+  | { type: 'toggled'; id: string };
 
 type ActionHandlers = {
   [Type in TaskAction['type']]: (
@@ -21,8 +23,18 @@ type ActionHandlers = {
   ) => TasksState;
 };
 
+function updateTask(
+  state: TasksState,
+  id: string,
+  change: (task: Task) => Partial<Task>,
+): TasksState {
+  const tasks = state.tasks.map((task) => (task.id === id ? { ...task, ...change(task) } : task));
+  return { ...state, tasks };
+}
+
 const handlers: ActionHandlers = {
   added: (state, { task }) => ({ ...state, tasks: [...state.tasks, task] }),
+  toggled: (state, { id }) => updateTask(state, id, (task) => ({ completed: !task.completed })),
 };
 
 export function initTasksState(tasks: Task[]): TasksState {
