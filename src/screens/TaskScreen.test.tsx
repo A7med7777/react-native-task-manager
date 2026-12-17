@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { LayoutAnimation } from 'react-native';
 import { UNDO_TIMEOUT_MS } from '../constants';
 import { Task } from '../domain/task';
 import { PALETTES } from '../theme/palettes';
@@ -90,6 +91,27 @@ describe('TaskScreen editing', () => {
     await fireEvent(screen.getByTestId('native-date-picker'), 'valueChange', {}, new Date(2026, 11, 18));
 
     expect(visibleTitles()).toEqual(['Beta', 'Alpha']);
+  });
+});
+
+describe('TaskScreen rescheduling on iOS', () => {
+  pinPlatformOS('ios');
+
+  // iOS crashes when a layout animation runs in the same commit that removes the date sheet's Modal.
+  it('saves a new due date without a layout animation', async () => {
+    const configureNext = jest.spyOn(LayoutAnimation, 'configureNext');
+    await renderScreen([
+      task('a', { title: 'Alpha', dueDate: '2026-12-20' }),
+      task('b', { title: 'Beta', dueDate: '2026-12-25' }),
+    ]);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Due 2026-12-25, change due date' }));
+    await fireEvent(screen.getByTestId('native-date-picker'), 'valueChange', {}, new Date(2026, 11, 18));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save due date' }));
+
+    expect(visibleTitles()).toEqual(['Beta', 'Alpha']);
+    expect(configureNext).not.toHaveBeenCalled();
+    configureNext.mockRestore();
   });
 });
 

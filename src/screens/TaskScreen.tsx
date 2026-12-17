@@ -62,7 +62,8 @@ export function TaskScreen({ initialTasks, onTasksChange, palette, colorScheme, 
         palette={palette}
         onToggle={(id) => dispatchAnimated({ type: 'toggled', id })}
         onRename={(id, title) => dispatch({ type: 'renamed', id, title })}
-        onDueDateChange={(id, dueDate) => dispatchAnimated({ type: 'dueDateChanged', id, dueDate })}
+        // Not animated: iOS crashes if a layout animation runs while the date sheet's Modal unmounts.
+        onDueDateChange={(id, dueDate) => dispatch({ type: 'dueDateChanged', id, dueDate })}
         onDelete={(id) => dispatchAnimated({ type: 'deleted', id })}
       />
       {state.lastDeleted && (
